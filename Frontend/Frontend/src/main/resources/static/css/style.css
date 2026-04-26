@@ -1,0 +1,242 @@
+/* --- VARIABLES DE DISEÑO (CSS CUSTOM PROPERTIES) --- 
+   Definimos un sistema de diseño centralizado para que, si queremos cambiar un color 
+   o una sombra en toda la web, solo tengamos que editarlo aquí arriba.
+*/
+:root {
+    --primary: #ff6000;         /* Naranja llamativo: Color principal de la marca */
+    --primary-hover: #e55600;   /* Un tono más oscuro para cuando pasas el ratón por encima */
+    --dark: #1a1d23;            /* Color casi negro para elementos de navegación y texto fuerte */
+    --light-bg: #f8f9fa;        /* Fondo gris muy suave para que la vista no se canse */
+    --white: #ffffff;           /* Blanco puro para tarjetas y elementos destacados */
+    --text-dark: #2d3436;       /* Gris carbón para que el texto principal sea legible */
+    --text-muted: #636e72;      /* Gris suave para descripciones secundarias */
+    --danger: #d63031;          /* Rojo para precios y alertas de borrado */
+    --shadow: 0 8px 30px rgba(0, 0, 0, 0.08); /* Sombra suave para dar profundidad (efecto premium) */
+    --border-radius: 12px;      /* Bordes redondeados estándares para un look moderno */
+    --transition: all 0.3s ease; /* Duración de las animaciones de botones y hover */
+}
+
+/* --- ESTILOS GENERALES DEL DOCUMENTO --- */
+body {
+    background-color: var(--light-bg) !important; /* Aplicamos el fondo claro */
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; /* Tipografía moderna y del sistema */
+    color: var(--text-dark);
+    line-height: 1.6; /* Separamos las líneas de texto para mejorar la lectura */
+    margin: 0;
+}
+
+/* --- BARRA DE NAVEGACIÓN (NAVBAR) --- */
+.navbar {
+    background-color: var(--dark) !important; /* Fondo oscuro elegante */
+    border-bottom: 3px solid var(--primary);  /* Línea naranja inferior: detalle de marca */
+    padding: 0.8rem 0;
+}
+
+/* El logo o nombre en la cabecera */
+.navbar-brand {
+    font-weight: 800; /* Letras muy gruesas */
+    font-size: 1.4rem;
+    letter-spacing: -0.5px; /* Juntamos las letras un poco para un look más moderno */
+    color: var(--white) !important;
+}
+
+/* --- BOTONES GENERALES --- */
+.btn-primary {
+    background-color: var(--primary) !important;
+    border: none !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    transition: var(--transition) !important;
+}
+
+/* Efecto al pasar el ratón (Hover) sobre botones primary */
+.btn-primary:hover {
+    background-color: var(--primary-hover) !important;
+    transform: translateY(-2px); /* El botón "salta" un poco hacia arriba */
+    box-shadow: 0 4px 12px rgba(255, 96, 0, 0.3); /* Sombra naranja brillante */
+}
+
+/* Botón estilo 'píldora' redondeada para los detalles */
+.btn-detalles {
+    border-radius: 50px !important;
+    text-transform: uppercase;
+    font-size: 0.75rem !important;
+    letter-spacing: 1px;
+}
+
+/* --- BUSCADORES Y FILTROS (Inputs de búsqueda) --- */
+/* Estilo para el icono de la lupa en el buscador */
+.input-group-text {
+    background: var(--white) !important;
+    border: 2px solid #eee !important;
+    border-right: none !important;
+    border-radius: 12px 0 0 12px !important; /* Solo redondeamos el lado izquierdo */
+}
+
+/* Estilos de los cuadros de texto y selectores (Combobox) */
+.form-control,
+.form-select {
+    border-radius: 12px !important;
+    border: 2px solid #eee !important;
+    padding: 0.7rem 1rem !important;
+    height: 50px;
+    transition: var(--transition) !important;
+}
+
+/* Cuando el usuario hace clic dentro del buscador (Focus) */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--primary) !important; /* Se ilumina en naranja */
+    box-shadow: 0 0 0 0.25rem rgba(255, 96, 0, 0.1) !important;
+    outline: none;
+}
+
+/* --- TARJETAS DE PRODUCTO (Catálogo de Inicio) --- */
+.p-card {
+    border: none !important;
+    border-radius: 20px !important;
+    background: var(--white);
+    transition: var(--transition); /* Permite que el hover sea suave */
+    height: 100%; /* Obligamos a que todas las tarjetas midan lo mismo en su fila */
+}
+
+/* Animación de elevación al pasar el ratón */
+.p-card:hover {
+    transform: translateY(-10px); /* La tarjeta sube ligeramente */
+    box-shadow: var(--shadow);    /* Aparece la sombra de profundidad */
+}
+
+/* Contenedor que centra la imagen del producto */
+.p-img-container {
+    height: 200px; /* Altura fija para que la rejilla sea uniforme */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: #fff;
+    border-radius: 20px 20px 0 0; /* Solo esquinas superiores */
+}
+
+.p-img-container img {
+    max-height: 100%; /* Ajusta la imagen sin que se salga del recuadro */
+    max-width: 100%;
+    object-fit: contain; /* Evita que la imagen se estire o deforme */
+}
+
+/* Texto del precio destacado */
+.p-precio {
+    color: var(--danger);
+    font-size: 1.6rem;
+    font-weight: 800; /* Extra negrita */
+    margin: 0.5rem 0;
+}
+
+/* --- PANEL DE ADMINISTRACIÓN (Listas y Tablas) --- */
+/* Contenedor blanco con sombra para las tablas de inventario */
+.admin-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 2.5rem;
+    box-shadow: var(--shadow);
+}
+
+.table {
+    margin-top: 1.5rem;
+    vertical-align: middle; /* Centra el texto verticalmente en las celdas */
+}
+
+/* Cabecera de las tablas de administración */
+.table thead th {
+    background-color: #fcfcfc;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 2px solid #f1f1f1;
+    padding: 1.2rem;
+}
+
+/* --- SECCIÓN DE CURRÍCULUM VITAE (CV) --- */
+/* Contenedor principal que rodea el CV */
+.cv-container {
+    background: var(--white);
+    border-radius: 24px;
+    overflow: hidden; /* Corta lo que sobresalga de los bordes redondeados */
+    box-shadow: var(--shadow);
+}
+
+/* Sidebar oscura del CV */
+.cv-sidebar {
+    background: var(--dark);
+    color: var(--white);
+    padding: 3rem 2rem;
+}
+
+/* Etiquetas de habilidades (Pills) */
+.skill-tag {
+    background: rgba(255, 96, 0, 0.1); /* Naranja muy clarito */
+    color: var(--primary);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    display: inline-block;
+    margin: 4px;
+}
+
+/* Títulos de sección con una línea naranja a la izquierda */
+.section-title {
+    border-left: 5px solid var(--primary);
+    padding-left: 1rem;
+    margin-bottom: 1.5rem;
+    font-weight: 800;
+    color: var(--dark);
+}
+
+/* --- UTILIDADES Y ANIMACIONES VISUALES --- */
+/* Bordes punteados para cuando no hay resultados */
+.border-dashed {
+    border: 2px dashed #dee2e6 !important;
+    background: transparent !important;
+}
+
+/* Definimos la animación de "Aparición desde abajo" */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Aplicamos la animación a los elementos del catálogo */
+.producto-item {
+    animation: fadeInUp 0.4s ease forwards;
+}
+
+/* Etiquetas de los formularios con más peso visual */
+label {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--dark);
+}
+
+/* --- RESPONSIVE (Ajustes para móviles y tablets) --- 
+   Aquí cambiamos el comportamiento para pantallas pequeñas.
+*/
+@media (max-width: 768px) {
+    .cv-sidebar {
+        text-align: center; /* Centramos el perfil en móviles */
+    }
+
+    .admin-card {
+        padding: 1.5rem; /* Reducimos espacios para ganar sitio */
+    }
+
+    .p-img-container {
+        height: 160px; /* Imágenes algo más pequeñas para que quepan más */
+    }
+}

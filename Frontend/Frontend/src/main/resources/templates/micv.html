@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!-- Definimos el idioma del documento (español) y el namespace de Thymeleaf -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Videoclub | Mi CV</title>
+    <!-- Importamos Bootstrap 5 para el diseño de rejilla (Grid) y componentes -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Enlazamos nuestra hoja de estilos personalizada para el CV -->
+    <link rel="stylesheet" type="text/css" th:href="@{/css/style.css}">
+</head>
+
+<body>
+    <!-- Barra de navegación superior simple -->
+    <nav class="navbar navbar-dark p-3">
+        <div class="container">
+            <a class="navbar-brand" href="/">🎬 VIDEOCLUB</a>
+            <a href="/" class="btn btn-outline-light btn-sm">Regresar a la tienda</a>
+        </div>
+    </nav>
+
+    <!-- Contenedor principal del currículum -->
+    <div class="container py-5">
+        <div class="cv-container">
+            <div class="row">
+                <!-- Columna Izquierda: Información de Perfil -->
+                <div class="col-md-4 cv-sidebar text-center">
+                    <!-- Foto de perfil circular con borde de color -->
+                    <img src="https://placehold.co/150x150?text=Foto"
+                        class="rounded-circle mb-3 border border-4 border-warning">
+                    <h2 class="fw-bold">Tu Nombre</h2>
+                    <p class="text-primary fw-bold">Full Stack Developer</p>
+                    <hr>
+                    <!-- Bloque de contacto y habilidades -->
+                    <div class="text-start px-3">
+                        <p><strong>Email:</strong> contacto@ejemplo.com</p>
+                        <p><strong>Ubicación:</strong> España</p>
+                        
+                        <h6 class="fw-bold mt-4">Habilidades</h6>
+                        <!-- Etiquetas de habilidades estilizadas -->
+                        <span class="skill-badge">Java</span>
+                        <span class="skill-badge">Spring Boot</span>
+                        <span class="skill-badge">JavaScript</span>
+                        <span class="skill-badge">MySQL</span>
+                        <span class="skill-badge">Bootstrap 5</span>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Contenido profesional -->
+                <div class="col-md-8 ps-md-5">
+                    <h3 class="section-title">Sobre mí</h3>
+                    <p>Desarrollador apasionado por crear soluciones tecnológicas robustas. Este videoclub es una
+                        muestra de mis capacidades integrando sistemas Backend con Java y Frontends modernos.</p>
+
+                    <h3 class="section-title mt-5">Proyectos Destacados</h3>
+                    <div class="mb-4">
+                        <h5 class="fw-bold">Sistema de Videoclub Full-Stack</h5>
+                        <p class="text-muted small">Tecnologías: Java, Spring Boot, JPA, JavaScript</p>
+                        <ul>
+                            <li>Desarrollo de una API RESTful para gestión de inventario de productos.</li>
+                            <li>Interfaz dinámica con consumo de servicios asíncronos mediante Fetch API.</li>
+                            <li>Persistencia de datos en base de datos relacional MySQL.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

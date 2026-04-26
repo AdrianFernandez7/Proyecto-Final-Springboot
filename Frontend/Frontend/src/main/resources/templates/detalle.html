@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Videoclub | Detalle</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/style.css}">
+</head>
+
+<body>
+    <nav class="navbar shadow-sm mb-5">
+        <div class="container"><a class="navbar-brand text-white" href="/">🎬 VIDEOCLUB</a></div>
+    </nav>
+
+    <div class="container">
+        <div class="admin-card">
+            <div class="row align-items-center">
+                <div class="col-md-6 text-center">
+                    <img id="p-img" src="" class="img-fluid rounded" style="max-height: 450px;">
+                </div>
+                <div class="col-md-6 ps-lg-5">
+                    <span id="p-tipo" class="badge-tipo mb-3"></span>
+                    <h1 id="p-nombre" class="display-4 fw-bold mb-4"></h1>
+                    <p id="p-desc" class="text-muted fs-5 mb-4"></p>
+                    <div class="h6 text-secondary uppercase">Precio Final:</div>
+                    <div id="p-precio" class="p-precio display-5 mb-4"></div>
+                    <button class="btn btn-dark btn-lg btn-detalles px-5">AÑADIR AL CARRITO</button>
+                    <div class="mt-4"><a href="/" class="text-muted text-decoration-none">← Volver a la tienda</a></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Función asíncrona que recupera los datos del producto al cargar la página.
+         */
+        async function cargar() {
+            /**
+             * Extraemos el ID del producto de la propia URL.
+             * Si la URL es http://localhost:8080/detalle/5, window.location.pathname será "/detalle/5".
+             * .split('/') divide el string en ["", "detalle", "5"] y .pop() se queda con el último: "5".
+             */
+            const id = window.location.pathname.split('/').pop();
+
+            // Realizamos la petición a la API del backend para obtener los detalles de ese ID.
+            const res = await fetch(`http://localhost:6767/api/productos/${id}`);
+            const p = await res.json();
+
+            // Rellenamos los elementos del HTML con la información que acabamos de bajar.
+            document.getElementById('p-nombre').innerText = p.nombre;
+            document.getElementById('p-tipo').innerText = p.tipo;
+            document.getElementById('p-desc').innerText = p.descripcion || 'Sin descripción detallada disponible.';
+            document.getElementById('p-precio').innerText = p.precio.toFixed(2) + '€';
+            
+            /**
+             * Lógica para la imagen:
+             * Si el producto tiene una URL de imagen válida, la usamos. 
+             * Si es nula o está vacía, ponemos una imagen por defecto de "placehold.co".
+             */
+            document.getElementById('p-img').src = (p.imagen && p.imagen !== "null") ? p.imagen : 'https://placehold.co/500x500?text=Sin+Imagen';
+        }
+
+        /**
+         * Llamamos a la carga de datos al momento de abrir el archivo en el navegador.
+         */
+        window.onload = cargar;
+    </script>
+</body>
+
+</html>

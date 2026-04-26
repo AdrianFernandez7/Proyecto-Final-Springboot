@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Videoclub | Gestión</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/style.css}">
+</head>
+
+<body>
+    <nav class="navbar navbar-dark p-3">
+        <div class="container">
+            <a class="navbar-brand" href="/">🎬 ADMIN PANEL</a>
+            <a href="/" class="btn btn-outline-light btn-sm">🏠 Volver al Inicio</a>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <div class="admin-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="m-0">Inventario</h2>
+                <a href="/formulario" class="btn btn-primary btn-detalles">+ Nuevo Producto</a>
+            </div>
+
+            <div class="row g-2 mb-4 bg-light p-3 rounded shadow-sm border">
+                <div class="col-md-4">
+                    <input type="text" id="filtro-nombre" class="form-control" placeholder="Nombre..."
+                        onkeyup="filtrar()">
+                </div>
+                <div class="col-md-4">
+                    <select id="filtro-tipo" class="form-select" onchange="filtrar()">
+                        <option value="">Cualquier tipo</option>
+                        <option value="Consola">Consola</option>
+                        <option value="Videojuego">Videojuego</option>
+                        <option value="Accesorio">Accesorio</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <input type="number" id="filtro-precio" class="form-control" placeholder="Precio máximo €"
+                        onkeyup="filtrar()">
+                </div>
+            </div>
+
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Tipo</th>
+                        <th>Precio</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Array local para almacenar los productos y poder filtrarlos sin recargar.
+         */
+        let productos = [];
+
+        /**
+         * Obtiene todos los productos de la API para llenar la tabla de gestión.
+         */
+        async function cargar() {
+            // Fetch al backend (puerto 6767) para obtener el listado JSON.
+            const res = await fetch('http://localhost:6767/api/productos');
+            productos = await res.json();
+            // Una vez cargados, los mostramos.
+            mostrarTabla(productos);
+        }
+
+        /**
+         * Genera las filas de la tabla HTML dinámicamente.
+         * @param {Array} lista - Los productos a incluir en la tabla.
+         */
+        function mostrarTabla(lista) {
+            document.getElementById('tabla-body').innerHTML = lista.map(p => `
+                <tr>
+                    <!-- Nombre resaltado -->
+                    <td><strong>${p.nombre}</strong></td>
+                    <!-- Etiqueta de tipo/categoría -->
+                    <td><span class="badge bg-secondary">${p.tipo}</span></td>
+                    <!-- Precio en rojo y negrita -->
+                    <td class="fw-bold text-danger">${p.precio.toFixed(2)}€</td>
+                    <td class="text-center">
+                        <!-- Botón de editar: Redirige al formulario pasando el ID por la URL (?edit=X) -->
+                        <a href="/formulario?edit=${p.id}" class="btn btn-sm btn-warning">Editar</a>
+                        <!-- Botón de borrar: Llama a la función eliminar() pasándole el ID -->
+                        <button class="btn btn-sm btn-outline-danger" onclick="eliminar(${p.id})">Borrar</button>
+                    </td>
+                </tr>`).join('');
+        }
+
+        /**
+         * Filtra la tabla localmente basándose en tres criterios: nombre, tipo y precio máximo.
+         */
+        function filtrar() {
+            const nom = document.getElementById('filtro-nombre').value.toLowerCase();
+            const tip = document.getElementById('filtro-tipo').value;
+            const pre = document.getElementById('filtro-precio').value;
+
+            // Aplicamos los tres filtros a la vez usando el método .filter()
+            const filtrados = productos.filter(p => {
+                const coincideNombre = p.nombre.toLowerCase().includes(nom);
+                const coincideTipo = (tip === "" || p.tipo === tip);
+                const coincidePrecio = (pre === "" || p.precio <= parseFloat(pre || 999999));
+                
+                return coincideNombre && coincideTipo && coincidePrecio;
+            });
+
+            // Actualizamos la tabla con los resultados filtrados.
+            mostrarTabla(filtrados);
+        }
+
+        /**
+         * Solicita al Backend que elimine un producto.
+         * @param {number} id - Identificador del producto a borrar.
+         */
+        async function eliminar(id) {
+            // Pedimos confirmación al usuario para evitar borrados accidentales.
+            if (confirm('¿Estás seguro de que deseas borrar este producto?')) {
+                // Enviamos una petición con el método DELETE a la API.
+                await fetch(`http://localhost:6767/api/productos/${id}`, { method: 'DELETE' });
+                // Recargamos la lista desde el servidor para actualizar la tabla.
+                cargar();
+            }
+        }
+
+        /**
+         * Lanzamos la carga inicial al abrir la página.
+         */
+        window.onload = cargar;
+    </script>
+</body>
+
+</html>

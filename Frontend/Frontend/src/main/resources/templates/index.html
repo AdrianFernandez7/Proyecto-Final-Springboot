@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Videoclub | Inicio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/style.css}">
+</head>
+
+<body>
+    <nav class="navbar navbar-dark p-3 shadow">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">🎬 VIDEOCLUB</a>
+            <div>
+                <a href="/micv" class="btn btn-outline-light btn-sm me-2">Mi CV</a>
+                <a href="/ajustes" class="btn btn-primary btn-sm">Administración</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h2 class="fw-bold mb-3 text-center text-md-start">Catálogo de Productos</h2>
+            </div>
+
+            <div class="col-md-7 mb-2">
+                <div class="input-group shadow-sm">
+                    <span class="input-group-text bg-white border-end-0">🔍</span>
+                    <input type="text" id="busq-texto" class="form-control border-start-0 ps-0"
+                        placeholder="Buscar por nombre..." onkeyup="aplicarFiltros()">
+                </div>
+            </div>
+            <div class="col-md-5 mb-2">
+                <select id="busq-tipo" class="form-select shadow-sm" onchange="aplicarFiltros()">
+                    <option value="">🚀 Todos los tipos</option>
+                    <option value="Consola">🎮 Consolas</option>
+                    <option value="Videojuego">💿 Videojuegos</option>
+                    <option value="Accesorio">🎧 Accesorios</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="grid-productos" class="row g-4"></div>
+
+        <div id="sin-resultados" class="alert alert-light text-center mt-5 d-none border-dashed">
+            <p class="fs-4 mb-0 text-muted">No hay productos que coincidan con tu búsqueda 🧐</p>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Esta variable global almacenará la lista de productos descargada de la API.
+         * La usamos como "caché" para no tener que consultar al servidor cada vez que filtramos.
+         */
+        let productosCache = [];
+
+        /**
+         * Función asíncrona que se conecta al Backend para obtener los datos.
+         */
+        async function cargar() {
+            try {
+                // Hacemos una petición GET a la API del Backend (puerto 6767).
+                const res = await fetch('http://localhost:6767/api/productos');
+                // Convertimos la respuesta recibida (JSON) en un array de objetos JavaScipt.
+                productosCache = await res.json();
+                // Llamamos a la función de dibujo para mostrar los productos en pantalla.
+                renderizar(productosCache);
+            } catch (e) { 
+                console.error("Error conectando con la API:", e); 
+            }
+        }
+
+        /**
+         * Función que filtra los productos basándose en lo que el usuario escribe o selecciona.
+         * Se ejecuta cada vez que se pulsa una tecla en el buscador o se cambia el selector de tipo.
+         */
+        function aplicarFiltros() {
+            // Obtenemos los valores de los inputs de búsqueda.
+            const texto = document.getElementById('busq-texto').value.toLowerCase();
+            const tipo = document.getElementById('busq-tipo').value;
+
+            // Utilizamos el método .filter() de los arrays en JS.
+            const filtrados = productosCache.filter(p => {
+                // Comprobamos si el nombre del producto incluye el texto buscado.
+                const coincideTexto = p.nombre.toLowerCase().includes(texto);
+                // Comprobamos si el tipo coincide o si el selector está en "Todos los tipos" ("").
+                const coincideTipo = tipo === "" || p.tipo === tipo;
+                
+                // El producto se incluye solo si cumple ambas condiciones.
+                return coincideTexto && coincideTipo;
+            });
+
+            // Volvemos a dibujar la pantalla solo con los productos que han pasado el filtro.
+            renderizar(filtrados);
+        }
+
+        /**
+         * Se encarga de generar el código HTML necesario para mostrar las tarjetas de los productos.
+         * @param {Array} lista - Los productos a mostrar.
+         */
+        function renderizar(lista) {
+            const grid = document.getElementById('grid-productos');
+            const aviso = document.getElementById('sin-resultados');
+
+            // Si no hay productos, limpiamos la pantalla y mostramos el aviso de "No hay resultados".
+            if (lista.length === 0) {
+                grid.innerHTML = "";
+                aviso.classList.remove('d-none');
+                return;
+            }
+
+            // Si hay productos, ocultamos el aviso.
+            aviso.classList.add('d-none');
+
+            /**
+             * .map() recorre la lista y crea un bloque de código HTML (un string) para cada producto.
+             * Usamos Template Literals (con las comillas invertidas ``) para meter variables directamente.
+             */
+            grid.innerHTML = lista.map(p => `
+                <div class="col-md-4 col-lg-3 producto-item">
+                    <div class="card p-card h-100 shadow-sm border-0">
+                        <!-- Contenedor de la imagen -->
+                        <div class="p-img-container">
+                            <img src="${p.imagen || 'https://placehold.co/300x300?text=Sin+Imagen'}" alt="${p.nombre}">
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <!-- Etiqueta de tipo -->
+                            <span class="badge bg-primary-subtle text-primary border mb-2" style="font-size: 0.7rem;">${p.tipo}</span>
+                            <h5 class="card-title fw-bold">${p.nombre}</h5>
+                            <div class="mt-auto">
+                                <!-- Precio formateado a 2 decimales -->
+                                <div class="p-precio">${p.precio.toFixed(2)}€</div>
+                                <!-- Botón que redirige a la página de detalles -->
+                                <a href="/detalle/${p.id}" class="btn btn-dark w-100 rounded-pill btn-sm">Ver detalles</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>`).join(''); // El .join('') une todos los strings creados por map en uno solo.
+        }
+
+        /**
+         * window.onload activa la función cargar() automáticamente en cuanto la página termina de leerse.
+         */
+        window.onload = cargar;
+    </script>
+</body>
+
+</html>
